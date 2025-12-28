@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMR RS Digital - Pro Final</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hidden-page { display: none; }
+        .form-label { font-size: 0.75rem; font-weight: 700; color: #374151; text-transform: uppercase; margin-bottom: 2px; display: block; }
+        input, select, textarea { border: 1px solid #d1d5db; padding: 10px; border-radius: 8px; width: 100%; outline-color: #2563eb; background: white; }
+        .sidebar-btn { width: 100%; display: flex; align-items: center; padding: 1rem; gap: 0.75rem; border-radius: 0.75rem; transition: 0.2s; font-weight: 600; }
+        .sidebar-btn:hover { background-color: #1e40af; }
+        .snomed-link { display: inline-flex; align-items: center; color: #2563eb; font-size: 0.75rem; font-weight: 700; margin-top: 4px; text-decoration: underline; }
+        .card-custom { background: white; padding: 2rem; border-radius: 1.5rem; border-top: 8px solid #1e293b; }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+    <div id="login-page" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900">
+        <div class="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md text-center">
+            <h1 class="text-2xl font-black text-gray-800 uppercase mb-2">Login EMR</h1>
+            <p class="text-gray-400 mb-8 text-sm italic">User: Petugas | Pass: Petugas123</p>
+            <div class="space-y-4 text-left">
+                <input type="text" id="user" placeholder="Username">
+                <input type="password" id="pass" placeholder="Password">
+                <button onclick="handleLogin()" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold uppercase hover:bg-blue-700">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <aside id="sidebar" class="w-72 bg-slate-900 text-white flex-shrink-0 hidden shadow-2xl z-10">
+        <div class="p-8 text-2xl font-black border-b border-slate-800 text-blue-400 italic">SIM-RS PRO</div>
+        <nav class="mt-6 px-4 space-y-2">
+            <button onclick="showPage('dashboard')" class="sidebar-btn"><i class="fa-solid fa-house"></i> Dashboard</button>
+            <button onclick="showPage('pendaftaran')" class="sidebar-btn"><i class="fa-solid fa-user-plus"></i> Pendaftaran</button>
+            <button onclick="showPage('input')" class="sidebar-btn"><i class="fa-solid fa-file-medical"></i> Input Resume</button>
+            <button onclick="showPage('riwayat')" class="sidebar-btn"><i class="fa-solid fa-history"></i> Riwayat Pasien</button>
+        </nav>
+        <div class="absolute bottom-10 w-full px-8">
+            <button onclick="location.reload()" class="text-red-400 font-bold flex items-center gap-2 hover:text-red-300"><i class="fa-solid fa-power-off"></i> LOGOUT</button>
+        </div>
+    </aside>
+
+    <main id="main-content" class="flex-1 overflow-y-auto hidden p-10">
+        
+        <section id="page-dashboard" class="page">
+            <h2 class="text-3xl font-black mb-8 uppercase italic">Dashboard</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-l-8 border-blue-600">
+                    <p class="text-gray-400 text-xs font-bold uppercase">Total Pasien Terdaftar</p>
+                    <p class="text-5xl font-black mt-2" id="dash-pasien">10</p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-l-8 border-green-500">
+                    <p class="text-gray-400 text-xs font-bold uppercase">Total Resume Medis</p>
+                    <p class="text-5xl font-black mt-2" id="dash-resume">10</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-pendaftaran" class="page hidden-page">
+            <div class="max-w-4xl card-custom mx-auto shadow-xl">
+                <h2 class="text-2xl font-black mb-6 uppercase flex items-center gap-3"><i class="fa-solid fa-address-card text-blue-600"></i> Form Pendaftaran Pasien</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div><label class="form-label">No. Rekam Medis</label><input type="text" id="reg_rm" readonly class="bg-gray-100 font-bold text-blue-700"></div>
+                    <div><label class="form-label">NIK Pasien *</label><input type="number" id="reg_nik" placeholder="16 Digit NIK"></div>
+                    <div><label class="form-label">Nama Lengkap Pasien *</label><input type="text" id="reg_nama" placeholder="Sesuai KTP"></div>
+                    <div><label class="form-label">No. Telepon / WA *</label><input type="text" id="reg_telp" placeholder="08xxxx"></div>
+                    <div><label class="form-label">Jenis Kelamin</label><select id="reg_jk"><option>Laki-laki</option><option>Perempuan</option></select></div>
+                    <div><label class="form-label">Tanggal Lahir *</label><input type="date" id="reg_tgl"></div>
+                    
+                    <div class="border-t pt-4 md:col-span-2"></div>
+
+                    <div><label class="form-label">Tipe Layanan</label>
+                        <select id="reg_layanan">
+                            <option value="Rawat Jalan">Rawat Jalan</option>
+                            <option value="Rawat Inap">Rawat Inap</option>
+                        </select>
+                    </div>
+                    <div><label class="form-label">Poli Tujuan</label>
+                        <select id="reg_poli">
+                            <option>Poli Dalam</option><option>Poli Anak</option><option>Poli Bedah</option><option>Poli Saraf</option><option>IGD</option>
+                        </select>
+                    </div>
+                    <div><label class="form-label">Cara Bayar</label>
+                        <select id="reg_bayar" onchange="toggleAsuransi(this.value)">
+                            <option value="Pribadi">Pribadi / Umum</option>
+                            <option value="BPJS">BPJS Kesehatan</option>
+                            <option value="Asuransi">Asuransi Swasta</option>
+                        </select>
+                    </div>
+                    <div id="box-asuransi" class="hidden">
+                        <label class="form-label" id="label-nomor">Nomor Kartu</label>
+                        <input type="text" id="reg_no_bayar" placeholder="Masukkan nomor kartu">
+                    </div>
+                </div>
+                <button onclick="doRegister()" class="w-full bg-slate-900 text-white p-4 rounded-xl font-bold uppercase mt-8 hover:bg-slate-800 shadow-lg">Simpan Pendaftaran</button>
+            </div>
+        </section>
+
+        <section id="page-input" class="page hidden-page">
+            <div class="bg-white p-10 rounded-3xl shadow-2xl border-t-8 border-blue-600">
+                
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-8 rounded-r-xl">
+                    <p class="text-sm text-amber-800 font-black uppercase">⚠️ Pilih Pasien Terlebih Dahulu</p>
+                    <p class="text-xs text-amber-700">Cari nama atau RM di kolom bawah ini atau daftarkan pasien baru di menu "Pendaftaran Pasien"</p>
+                </div>
+
+                <div class="mb-10 relative">
+                    <label class="form-label text-blue-600">Cari Nama / No RM Pasien:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="search-pasien-input" onkeyup="filterPasienDropdown()" placeholder="Ketik minimal 2 huruf..." class="border-2 border-blue-500 text-lg">
+                    </div>
+                    <div id="dropdown-pasien" class="absolute z-20 w-full bg-white shadow-2xl rounded-b-xl border hidden max-h-60 overflow-y-auto"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-4 bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                        <h3 class="text-xs font-black text-gray-400 uppercase">Informasi Kunjungan</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label class="form-label text-[10px]">No RM</label><input type="text" id="in_rm" readonly></div>
+                            <div><label class="form-label text-[10px]">NIK</label><input type="text" id="in_nik" readonly></div>
+                        </div>
+                        <div><label class="form-label text-[10px]">Nama Lengkap</label><input type="text" id="in_nama" readonly class="font-bold"></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label class="form-label text-[10px]">Poli</label><input type="text" id="in_poli" readonly></div>
+                            <div><label class="form-label text-[10px]">Cara Bayar</label><input type="text" id="in_bayar" readonly></div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-xs font-black text-red-600 uppercase italic">Input Hasil Pemeriksaan</h3>
+                        <textarea id="in_keluhan" placeholder="Keluhan Utama..." rows="2"></textarea>
+                        <div>
+                            <label class="form-label text-[10px]">Diagnosa (SNOMED-CT Autocomplete)</label>
+                            <input list="d-list" id="in_diag" placeholder="Ketik Diagnosa..." oninput="mapSnomed(this.value, 'diag')">
+                            <a id="link-diag" target="_blank" class="snomed-link hidden">ID: <span id="id-diag"></span> <i class="fa-solid fa-external-link ml-1"></i></a>
+                        </div>
+                        <input list="t-list" id="in_tind" placeholder="Tindakan Medis (NIV, Rontgen, dll)">
+                        <input list="o-list" id="in_obat" placeholder="Obat / Resep (Antibiotik, dll)">
+                    </div>
+                </div>
+                <button onclick="saveToRiwayat()" class="w-full bg-blue-600 text-white p-5 rounded-2xl font-black mt-8 shadow-lg uppercase hover:bg-blue-700">Simpan Resume Ke Riwayat</button>
+            </div>
+        </section>
+
+        <section id="page-riwayat" class="page hidden-page">
+            <h2 class="text-2xl font-black mb-6 uppercase italic text-slate-800">Riwayat Medis 10 Pasien Terakhir</h2>
+            <div class="bg-white p-4 rounded-2xl shadow-sm mb-6 flex gap-4 border border-blue-100">
+                <input type="text" id="cari" onkeyup="searchRiwayat()" placeholder="Filter riwayat (Nama, RM, atau Diagnosa)..." class="border-none focus:ring-0">
+            </div>
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-200">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-800 text-white text-xs uppercase">
+                        <tr>
+                            <th class="p-4">No. RM</th>
+                            <th class="p-4">Nama Pasien</th>
+                            <th class="p-4">Poli / Layanan</th>
+                            <th class="p-4">Diagnosa (SNOMED)</th>
+                            <th class="p-4">Tindakan/Obat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-riwayat"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <datalist id="d-list"></datalist><datalist id="t-list"></datalist><datalist id="o-list"></datalist>
+
+    <script>
+        const snomedDB = {
+            diag: {"Pneumonia":"233604007","BPPV":"111541001","Anemia Defisiensi Besi":"7522002","HIV Stadium IV":"62479008","Fraktur Shaft Femur":"47981000087100","Cystitis Akut":"68226007","Gagal Jantung Kongestif":"42343007","Syok Kardiogenik":"89138009","Tuberkulosis Paru Aktif":"154283005","Gagal Napas Kronis":"39871006"},
+            tind: {"Terapi Oksigen":"57485005","Nebulizer":"56251003","Rontgen Dada":"399208008","ORIF":"708926000","NIV BiPAP":"428311008"},
+            obat: {"Transfusi PRC":"71493000","Ferrous Sulfate":"895498007","Antibiotik":"277132007","Betahistine":"1187447009"}
+        };
+
+        // DATA PASIEN LENGKAP (10 PASIEN)
+        let patients = [
+            {rm:"RM-011", nama:"Lola Amalia", nik:"3201010101010001", jk:"Perempuan", tgl:"1960-06-12", poli:"Poli Dalam", layanan:"Rawat Jalan", bayar:"BPJS"},
+            {rm:"RM-012", nama:"Fathul Akbari", nik:"3201010101010002", jk:"Laki-laki", tgl:"1980-02-22", poli:"Saraf", layanan:"Rawat Jalan", bayar:"Pribadi"},
+            {rm:"RM-013", nama:"Wina Prasetya", nik:"3201010101010003", jk:"Perempuan", tgl:"1990-05-15", poli:"Anak", layanan:"Rawat Inap", bayar:"Pribadi"},
+            {rm:"RM-014", nama:"Icha Salsabila", nik:"3201010101010004", jk:"Perempuan", tgl:"1987-10-10", poli:"Dalam", layanan:"Rawat Jalan", bayar:"Asuransi"},
+            {rm:"RM-015", nama:"Devi Kurniawati", nik:"3201010101010005", jk:"Perempuan", tgl:"1985-11-11", poli:"Bedah", layanan:"Rawat Inap", bayar:"BPJS"},
+            {rm:"RM-026", nama:"Laiyla Margaretha", nik:"3201010101010006", jk:"Perempuan", tgl:"1992-10-07", poli:"Dalam", layanan:"Rawat Jalan", bayar:"Pribadi"},
+            {rm:"RM-027", nama:"Aminah Rosidah", nik:"3201010101010007", jk:"Perempuan", tgl:"1960-06-12", poli:"Dalam", layanan:"Rawat Inap", bayar:"BPJS"},
+            {rm:"RM-028", nama:"Nadira Khoirunnisa", nik:"3201010101010008", jk:"Perempuan", tgl:"1996-04-05", poli:"Saraf", layanan:"Rawat Inap", bayar:"Asuransi"},
+            {rm:"RM-029", nama:"Adrian Permana Kusuma", nik:"3201010101010009", jk:"Laki-laki", tgl:"1965-07-03", poli:"Dalam", layanan:"Rawat Jalan", bayar:"Pribadi"},
+            {rm:"RM-030", nama:"Samuel Ferdinand", nik:"3201010101010010", jk:"Laki-laki", tgl:"1965-07-03", poli:"Dalam", layanan:"Rawat Inap", bayar:"BPJS"}
+        ];
+
+        // RESUME AWAL (10 DATA)
+        let resumes = [
+            {rm: "RM-011", nama: "Lola Amalia", poli: "Dalam", diag: "Gagal napas kronis (39871006)", info: "NIV BiPAP"},
+            {rm: "RM-012", nama: "Fathul Akbari", poli: "Saraf", diag: "BPPV (111541001)", info: "Betahistine"},
+            {rm: "RM-013", nama: "Wina Prasetya", poli: "Anak", diag: "Anemia defisiensi besi (7522002)", info: "Transfusi PRC"},
+            {rm: "RM-014", nama: "Icha Salsabila", poli: "Dalam", diag: "HIV Stadium IV (62479008)", info: "Histopatologi"},
+            {rm: "RM-015", nama: "Devi Kurniawati", poli: "Bedah", diag: "Fraktur Shaft Femur (47981000087100)", info: "ORIF"},
+            {rm: "RM-026", nama: "Laiyla Margaretha", poli: "Dalam", diag: "Cystitis akut (68226007)", info: "Antibiotik"},
+            {rm: "RM-027", nama: "Aminah Rosidah", poli: "Dalam", diag: "Gagal jantung kongestif (42343007)", info: "Stabilisasi IV"},
+            {rm: "RM-028", nama: "Nadira Khoirunnisa", poli: "Saraf", diag: "Syok kardiogenik (89138009)", info: "PCI PTCA"},
+            {rm: "RM-029", nama: "Adrian Permana Kusuma", poli: "Dalam", diag: "Tuberkulosis Paru Aktif (154283005)", info: "DOTS"},
+            {rm: "RM-030", nama: "Samuel Ferdinand", poli: "Dalam", diag: "Pneumonia (233604007)", info: "Nebulizer"}
+        ];
+
+        function handleLogin() {
+            if(document.getElementById('user').value === "Petugas" && document.getElementById('pass').value === "Petugas123") {
+                document.getElementById('login-page').style.display='none';
+                document.getElementById('sidebar').classList.remove('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                initSystem();
+            } else alert("Akses Ditolak!");
+        }
+
+        function initSystem() {
+            document.getElementById('d-list').innerHTML = Object.keys(snomedDB.diag).map(k => `<option value="${k}">`).join('');
+            document.getElementById('t-list').innerHTML = Object.keys(snomedDB.tind).map(k => `<option value="${k}">`).join('');
+            document.getElementById('o-list').innerHTML = Object.keys(snomedDB.obat).map(k => `<option value="${k}">`).join('');
+            updateDash();
+            renderRiwayat(resumes);
+        }
+
+        function updateDash() {
+            document.getElementById('dash-pasien').innerText = patients.length;
+            document.getElementById('dash-resume').innerText = resumes.length;
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden-page'));
+            document.getElementById('page-' + id).classList.remove('hidden-page');
+            if(id === 'pendaftaran') document.getElementById('reg_rm').value = "RM-0" + (patients.length + 11);
+        }
+
+        function toggleAsuransi(val) {
+            const box = document.getElementById('box-asuransi');
+            box.classList.toggle('hidden', val === 'Pribadi');
+        }
+
+        function filterPasienDropdown() {
+            const input = document.getElementById('search-pasien-input').value.toLowerCase();
+            const dropdown = document.getElementById('dropdown-pasien');
+            if(input.length < 2) { dropdown.classList.add('hidden'); return; }
+            const filtered = patients.filter(p => p.nama.toLowerCase().includes(input) || p.rm.toLowerCase().includes(input));
+            if(filtered.length > 0) {
+                dropdown.innerHTML = filtered.map(p => `<div onclick="selectPasienRes('${p.rm}')" class="p-3 hover:bg-blue-100 cursor-pointer border-b"><b>${p.rm}</b> - ${p.nama}</div>`).join('');
+                dropdown.classList.remove('hidden');
+            } else {
+                dropdown.innerHTML = '<div class="p-3 text-red-500">Pasien tidak ditemukan.</div>';
+                dropdown.classList.remove('hidden');
+            }
+        }
+
+        function selectPasienRes(rm) {
+            const p = patients.find(x => x.rm === rm);
+            document.getElementById('in_rm').value = p.rm;
+            document.getElementById('in_nik').value = p.nik;
+            document.getElementById('in_nama').value = p.nama;
+            document.getElementById('in_poli').value = p.poli;
+            document.getElementById('in_bayar').value = p.bayar;
+            document.getElementById('search-pasien-input').value = p.nama;
+            document.getElementById('dropdown-pasien').classList.add('hidden');
+        }
+
+        function doRegister() {
+            const n = document.getElementById('reg_nama').value;
+            if(!n) return alert("Nama wajib diisi!");
+            patients.push({ 
+                rm: document.getElementById('reg_rm').value, 
+                nama: n, 
+                nik: document.getElementById('reg_nik').value,
+                poli: document.getElementById('reg_poli').value,
+                bayar: document.getElementById('reg_bayar').value 
+            });
+            alert("Berhasil!"); updateDash(); showPage('dashboard');
+        }
+
+        function mapSnomed(val, type) {
+            const id = snomedDB[type][val];
+            const link = document.getElementById('link-'+type);
+            if(id) {
+                link.classList.remove('hidden');
+                document.getElementById('id-'+type).innerText = id;
+                link.href = `https://browser.ihtsdotools.org/?perspective=full&conceptId1=${id}`;
+            } else link.classList.add('hidden');
+        }
+
+        function saveToRiwayat() {
+            const rm = document.getElementById('in_rm').value;
+            const diag = document.getElementById('in_diag').value;
+            if(!rm) return alert("Pilih pasien dulu!");
+            resumes.unshift({
+                rm: rm,
+                nama: document.getElementById('in_nama').value,
+                poli: document.getElementById('in_poli').value,
+                diag: `${diag} (${snomedDB.diag[diag] || 'Custom'})`,
+                info: document.getElementById('in_obat').value || document.getElementById('in_tind').value || "-"
+            });
+            alert("Resume Disimpan!"); renderRiwayat(resumes); updateDash(); showPage('riwayat');
+        }
+
+        function renderRiwayat(arr) {
+            document.getElementById('tbody-riwayat').innerHTML = arr.map(r => `
+                <tr class="border-b hover:bg-blue-50">
+                    <td class="p-4 font-bold text-blue-600">${r.rm}</td>
+                    <td class="p-4 font-black">${r.nama}</td>
+                    <td class="p-4 text-xs">${r.poli}</td>
+                    <td class="p-4"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-[10px] font-bold">${r.diag}</span></td>
+                    <td class="p-4 text-xs italic">${r.info}</td>
+                </tr>
+            `).join('');
+        }
+
+        function searchRiwayat() {
+            const s = document.getElementById('cari').value.toLowerCase();
+            renderRiwayat(resumes.filter(r => r.nama.toLowerCase().includes(s) || r.rm.toLowerCase().includes(s)));
+        }
+    </script>
+</body>
+</html>
